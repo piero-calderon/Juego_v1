@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>¿Quién es mejor?</title>
+  <style>
+    /* ===== RESET & BASE ===== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      background-size: 400% 400%;
+      animation: gradientShift 8s ease infinite;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Fondo animado */
+    @keyframes gradientShift {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Partículas de fondo */
+    .particle {
+      position: fixed;
+      border-radius: 50%;
+      pointer-events: none;
+      opacity: 0.15;
+      animation: float linear infinite;
+    }
+
+    @keyframes float {
+      0%   { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+      10%  { opacity: 0.15; }
+      90%  { opacity: 0.15; }
+      100% { transform: translateY(-100px) rotate(720deg); opacity: 0; }
+    }
+
+    /* ===== TARJETA PRINCIPAL ===== */
+    .card {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 28px;
+      padding: 50px 40px;
+      text-align: center;
+      max-width: 480px;
+      width: 90%;
+      box-shadow:
+        0 25px 60px rgba(0, 0, 0, 0.5),
+        0 0 0 1px rgba(255,255,255,0.05) inset;
+      position: relative;
+      z-index: 10;
+      animation: cardIn 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+
+    @keyframes cardIn {
+      from { opacity: 0; transform: scale(0.85) translateY(30px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* ===== TEXTO ===== */
+    .title {
+      font-size: clamp(2rem, 8vw, 2.8rem);
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: -0.5px;
+      margin-bottom: 10px;
+      text-shadow: 0 0 30px rgba(255,255,255,0.3);
+    }
+
+    .title span {
+      background: linear-gradient(90deg, #f7971e, #ffd200, #f7971e);
+      background-size: 200%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: shimmer 2.5s linear infinite;
+    }
+
+    @keyframes shimmer {
+      0%   { background-position: 0% }
+      100% { background-position: 200% }
+    }
+
+    .subtitle {
+      font-size: clamp(0.85rem, 3.5vw, 1rem);
+      color: rgba(255, 255, 255, 0.6);
+      margin-bottom: 40px;
+      line-height: 1.5;
+      font-style: italic;
+    }
+
+    .vs-badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #ffd200;
+      border: 1.5px solid #ffd200;
+      border-radius: 20px;
+      padding: 3px 14px;
+      letter-spacing: 3px;
+      margin-bottom: 28px;
+      text-transform: uppercase;
+      opacity: 0.85;
+    }
+
+    /* ===== BOTONES ===== */
+    .buttons {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    /* Botón base */
+    .btn {
+      position: relative;
+      font-size: clamp(1.1rem, 4.5vw, 1.3rem);
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      border: none;
+      border-radius: 16px;
+      padding: 18px 36px;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      outline: none;
+      min-width: 130px;
+      overflow: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,0.15);
+      opacity: 0;
+      transition: opacity 0.2s;
+      border-radius: inherit;
+    }
+
+    .btn:hover::before { opacity: 1; }
+
+    /* Botón BTS */
+    .btn-bts {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #fff;
+      box-shadow:
+        0 8px 25px rgba(102, 126, 234, 0.5),
+        0 0 0 0 rgba(102,126,234,0.4);
+      animation: pulseBTS 2s ease infinite;
+    }
+
+    @keyframes pulseBTS {
+      0%, 100% { box-shadow: 0 8px 25px rgba(102,126,234,0.5), 0 0 0 0 rgba(102,126,234,0.4); }
+      50%       { box-shadow: 0 8px 25px rgba(102,126,234,0.5), 0 0 0 10px rgba(102,126,234,0); }
+    }
+
+    /* Botón ANUEL */
+    .btn-anuel {
+      background: linear-gradient(135deg, #f7971e, #ffd200);
+      color: #1a1a1a;
+      box-shadow:
+        0 8px 25px rgba(247, 151, 30, 0.55),
+        0 0 0 0 rgba(247,151,30,0.4);
+      animation: pulseAnuel 2s ease infinite 0.5s;
+    }
+
+    @keyframes pulseAnuel {
+      0%, 100% { box-shadow: 0 8px 25px rgba(247,151,30,0.55), 0 0 0 0 rgba(247,151,30,0.4); }
+      50%       { box-shadow: 0 8px 25px rgba(247,151,30,0.55), 0 0 0 10px rgba(247,151,30,0); }
+    }
+
+    .btn-anuel:hover {
+      transform: scale(1.06) translateY(-2px);
+      box-shadow: 0 14px 35px rgba(247,151,30,0.65);
+    }
+
+    .btn-anuel:active {
+      transform: scale(0.97);
+    }
+
+    /* ===== BOTÓN BTS — FLOTANTE ===== */
+    #btn-bts {
+      position: fixed;
+      z-index: 9999;
+      transition: none; /* sin transición CSS; movemos con JS */
+      animation: pulseBTS 2s ease infinite;
+      /* Posición inicial centrada — JS la ajustará */
+    }
+
+    /* ===== MENSAJE DE ESCAPE ===== */
+    #escape-msg {
+      position: fixed;
+      z-index: 10000;
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(10px);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      padding: 10px 22px;
+      border-radius: 50px;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(0) scale(0.9);
+      transition: opacity 0.25s, transform 0.25s;
+      border: 1px solid rgba(255,255,255,0.2);
+      white-space: nowrap;
+    }
+
+    #escape-msg.show {
+      opacity: 1;
+      transform: translateY(-10px) scale(1);
+    }
+
+    /* ===== MODAL DE VICTORIA ===== */
+    #modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(6px);
+      z-index: 20000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+
+    #modal-overlay.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .modal-card {
+      background: linear-gradient(145deg, #1a1a2e, #16213e, #0f3460);
+      border: 1px solid rgba(255,215,0,0.3);
+      border-radius: 28px;
+      padding: 48px 36px;
+      text-align: center;
+      max-width: 420px;
+      width: 88%;
+      position: relative;
+      transform: scale(0.7) translateY(40px);
+      transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow:
+        0 30px 80px rgba(0,0,0,0.6),
+        0 0 60px rgba(255,215,0,0.1);
+    }
+
+    #modal-overlay.active .modal-card {
+      transform: scale(1) translateY(0);
+    }
+
+    .modal-trophy {
+      font-size: 4rem;
+      display: block;
+      margin-bottom: 10px;
+      animation: trophyBounce 0.8s cubic-bezier(0.34,1.56,0.64,1) both 0.3s;
+    }
+
+    @keyframes trophyBounce {
+      from { opacity: 0; transform: scale(0) rotate(-15deg); }
+      to   { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+
+    .modal-title {
+      font-size: clamp(0.8rem, 3.5vw, 0.95rem);
+      color: #ffd200;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .modal-name {
+      font-size: clamp(2rem, 9vw, 3rem);
+      font-weight: 900;
+      color: #fff;
+      text-shadow:
+        0 0 20px rgba(255,215,0,0.6),
+        0 0 60px rgba(255,215,0,0.3);
+      margin-bottom: 6px;
+      animation: nameGlow 1.5s ease infinite alternate 0.6s;
+    }
+
+    @keyframes nameGlow {
+      from { text-shadow: 0 0 20px rgba(255,215,0,0.5), 0 0 40px rgba(255,215,0,0.2); }
+      to   { text-shadow: 0 0 30px rgba(255,215,0,0.9), 0 0 80px rgba(255,215,0,0.5); }
+    }
+
+    .modal-crown {
+      font-size: 2rem;
+      animation: crownSpin 0.6s ease both 0.8s;
+      display: inline-block;
+    }
+
+    @keyframes crownSpin {
+      from { opacity: 0; transform: rotate(-180deg) scale(0); }
+      to   { opacity: 1; transform: rotate(0deg) scale(1); }
+    }
+
+    .modal-sub {
+      color: rgba(255,255,255,0.6);
+      font-size: 0.9rem;
+      margin-top: 14px;
+      margin-bottom: 30px;
+    }
+
+    .btn-replay {
+      background: linear-gradient(135deg, #f7971e, #ffd200);
+      color: #1a1a1a;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 32px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+      transition: transform 0.15s, box-shadow 0.15s;
+      box-shadow: 0 6px 20px rgba(247,151,30,0.4);
+    }
+
+    .btn-replay:hover {
+      transform: scale(1.05) translateY(-2px);
+      box-shadow: 0 10px 30px rgba(247,151,30,0.55);
+    }
+
+    /* ===== CONFETI ===== */
+    .confetti-piece {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      pointer-events: none;
+      z-index: 25000;
+      border-radius: 2px;
+      animation: confettiFall linear forwards;
+    }
+
+    @keyframes confettiFall {
+      0%   { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+    }
+
+    /* ===== SCORE / INTENTOS ===== */
+    .attempts {
+      margin-top: 28px;
+      font-size: 0.82rem;
+      color: rgba(255,255,255,0.4);
+      letter-spacing: 0.5px;
+    }
+
+    .attempts span {
+      color: rgba(255,255,255,0.7);
+      font-weight: 700;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 420px) {
+      .card { padding: 38px 24px; }
+      .buttons { gap: 14px; }
+      .btn { padding: 16px 28px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Partículas de fondo (generadas por JS) -->
+
+  <!-- ===== TARJETA PRINCIPAL ===== -->
+  <div class="card">
+    <h1 class="title">¿Quién es <span>mejor?</span></h1>
+    <p class="subtitle">Es un juego. No presiones el botón BTS. 😏</p>
+    <div class="vs-badge">Round 1 · VS</div>
+
+    <div class="buttons">
+      <!-- Espacio reservado — el botón BTS es fijo y lo posiciona JS -->
+      <div id="bts-placeholder" style="min-width:130px; height:60px;"></div>
+      <button class="btn btn-anuel" id="btn-anuel" onclick="winAnuel()">ANUEL</button>
+    </div>
+
+    <p class="attempts">Intentos fallidos: <span id="count">0</span></p>
+  </div>
+
+  <!-- Mensaje de escape -->
+  <div id="escape-msg"></div>
+
+  <!-- Botón BTS flotante (fuera del card, posición fija) -->
+  <button class="btn btn-bts" id="btn-bts">BTS</button>
+
+  <!-- ===== MODAL DE VICTORIA ===== -->
+  <div id="modal-overlay">
+    <div class="modal-card">
+      <span class="modal-trophy">🏆</span>
+      <p class="modal-title">El mejor cantante de todos los tiempos</p>
+      <div class="modal-name">ANUEL AA</div>
+      <div class="modal-crown">👑</div>
+      <p class="modal-sub">No hay competencia. El género no se discute.</p>
+      <button class="btn-replay" onclick="replay()">🔄 Jugar de nuevo</button>
+    </div>
+  </div>
+
+  <script>
+    /* ================================================
+       CONFIGURACIÓN
+    ================================================ */
+    const ESCAPE_MESSAGES = [
+      "¡Casi! 😏",
+      "No tan rápido 😆",
+      "Inténtalo otra vez",
+      "Ese botón no quiere ser presionado",
+      "¿En serio? 😂",
+      "¡Jajajaja no!",
+      "Sigue soñando ✌️",
+      "El botón tiene piernas 🏃",
+      "Muy lento, amigo 😎",
+      "¡Imposible! 🚀",
+    ];
+
+    const CONFETTI_COLORS = [
+      '#ffd200','#f7971e','#ff6b6b','#4ecdc4',
+      '#45b7d1','#96e6a1','#d299c2','#ffffff',
+      '#ffeaa7','#fd79a8',
+    ];
+
+    /* ================================================
+       PARTÍCULAS DE FONDO
+    ================================================ */
+    (function createParticles() {
+      const count = 18;
+      for (let i = 0; i < count; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        const size = Math.random() * 60 + 20;
+        p.style.cssText = `
+          width:${size}px; height:${size}px;
+          left:${Math.random() * 100}%;
+          background: hsl(${Math.random()*360},70%,60%);
+          animation-duration:${Math.random() * 15 + 10}s;
+          animation-delay:-${Math.random() * 20}s;
+        `;
+        document.body.appendChild(p);
+      }
+    })();
+
+    /* ================================================
+       LÓGICA DEL BOTÓN BTS
+    ================================================ */
+    const btnBTS        = document.getElementById('btn-bts');
+    const escapeMsg     = document.getElementById('escape-msg');
+    const countEl       = document.getElementById('count');
+    const placeholder   = document.getElementById('bts-placeholder');
+
+    let attempts        = 0;
+    let msgTimeout      = null;
+    let isMoving        = false;
+    let lastMsgIndex    = -1;
+
+    /* Posiciona el botón BTS encima del placeholder al inicio */
+    function syncBTStoPlaceholder() {
+      const rect  = placeholder.getBoundingClientRect();
+      btnBTS.style.left   = rect.left + 'px';
+      btnBTS.style.top    = rect.top  + 'px';
+      btnBTS.style.width  = rect.width + 'px';
+      btnBTS.style.height = rect.height + 'px';
+    }
+
+    /* Mueve el botón BTS a posición aleatoria */
+    function escapeBTS(event) {
+      if (isMoving) return;
+      isMoving = true;
+
+      attempts++;
+      countEl.textContent = attempts;
+
+      // Posición aleatoria dentro de la pantalla
+      const bw  = btnBTS.offsetWidth  || 130;
+      const bh  = btnBTS.offsetHeight || 56;
+      const maxX = window.innerWidth  - bw - 10;
+      const maxY = window.innerHeight - bh - 10;
+
+      let nx, ny;
+      // Evitar que caiga encima del cursor
+      const cx = event ? event.clientX : window.innerWidth  / 2;
+      const cy = event ? event.clientY : window.innerHeight / 2;
+
+      do {
+        nx = Math.random() * maxX + 5;
+        ny = Math.random() * maxY + 5;
+      } while (Math.abs(nx - cx) < 160 && Math.abs(ny - cy) < 120);
+
+      // Animación suave con CSS transition temporal
+      btnBTS.style.transition = 'left 0.22s cubic-bezier(0.34,1.56,0.64,1), top 0.22s cubic-bezier(0.34,1.56,0.64,1)';
+      btnBTS.style.left = nx + 'px';
+      btnBTS.style.top  = ny + 'px';
+
+      setTimeout(() => {
+        btnBTS.style.transition = 'none';
+        isMoving = false;
+      }, 260);
+
+      showEscapeMessage(cx, cy);
+    }
+
+    /* Muestra un mensaje aleatorio cerca del cursor */
+    function showEscapeMessage(cx, cy) {
+      let idx;
+      do { idx = Math.floor(Math.random() * ESCAPE_MESSAGES.length); }
+      while (idx === lastMsgIndex);
+      lastMsgIndex = idx;
+
+      escapeMsg.textContent = ESCAPE_MESSAGES[idx];
+
+      // Posiciona el mensaje cerca del cursor
+      const msgW = 220;
+      const msgH = 44;
+      let mx = cx - msgW / 2;
+      let my = cy - msgH - 16;
+      mx = Math.max(8, Math.min(mx, window.innerWidth  - msgW - 8));
+      my = Math.max(8, Math.min(my, window.innerHeight - msgH - 8));
+
+      escapeMsg.style.left = mx + 'px';
+      escapeMsg.style.top  = my + 'px';
+
+      escapeMsg.classList.add('show');
+
+      clearTimeout(msgTimeout);
+      msgTimeout = setTimeout(() => escapeMsg.classList.remove('show'), 1400);
+    }
+
+    /* Eventos del botón BTS */
+    btnBTS.addEventListener('mouseover',  escapeBTS); // Desktop: hover
+    btnBTS.addEventListener('touchstart', (e) => {    // Mobile: touch
+      e.preventDefault();
+      escapeBTS(e.touches[0]);
+    }, { passive: false });
+    btnBTS.addEventListener('click', escapeBTS);      // Por si el usuario es muy rápido
+
+    /* Ajuste al redimensionar */
+    window.addEventListener('resize', () => {
+      if (attempts === 0) syncBTStoPlaceholder();
+    });
+
+    /* Posición inicial */
+    window.addEventListener('load', syncBTStoPlaceholder);
+    // Fallback por si el load ya ocurrió
+    syncBTStoPlaceholder();
+
+    /* ================================================
+       BOTÓN ANUEL — VICTORIA
+    ================================================ */
+    function winAnuel() {
+      launchConfetti();
+      setTimeout(() => {
+        document.getElementById('modal-overlay').classList.add('active');
+      }, 200);
+    }
+
+    /* ================================================
+       CONFETI
+    ================================================ */
+    function launchConfetti() {
+      const total = 120;
+      for (let i = 0; i < total; i++) {
+        setTimeout(() => spawnConfettiPiece(), i * 18);
+      }
+    }
+
+    function spawnConfettiPiece() {
+      const el = document.createElement('div');
+      el.className = 'confetti-piece';
+      const size    = Math.random() * 10 + 6;
+      const color   = CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)];
+      const startX  = Math.random() * 100;
+      const duration = Math.random() * 2 + 2;
+      const delay    = Math.random() * 0.5;
+      const isCircle = Math.random() > 0.5;
+
+      el.style.cssText = `
+        left: ${startX}vw;
+        top: -20px;
+        width: ${size}px;
+        height: ${size}px;
+        background: ${color};
+        border-radius: ${isCircle ? '50%' : '2px'};
+        animation-duration: ${duration}s;
+        animation-delay: ${delay}s;
+        transform-origin: center;
+      `;
+
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), (duration + delay + 0.5) * 1000);
+    }
+
+    /* ================================================
+       REPLAY
+    ================================================ */
+    function replay() {
+      // Cerrar modal
+      document.getElementById('modal-overlay').classList.remove('active');
+
+      // Resetear contador
+      attempts = 0;
+      countEl.textContent = '0';
+
+      // Devolver BTS a su lugar
+      setTimeout(() => {
+        btnBTS.style.transition = 'left 0.5s ease, top 0.5s ease';
+        syncBTStoPlaceholder();
+        setTimeout(() => { btnBTS.style.transition = 'none'; }, 550);
+      }, 350);
+    }
+  </script>
+</body>
+</html>
